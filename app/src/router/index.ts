@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 
@@ -21,19 +20,23 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
-        redirect: '/tabs/tab1',
+        redirect: '/tabs/dashboard',
       },
       {
-        path: 'tab1',
+        path: 'dashboard',
         component: () => import('@/views/Tab1Page.vue'),
       },
       {
-        path: 'tab2',
+        path: 'tasks',
         component: () => import('@/views/Tab2Page.vue'),
       },
       {
-        path: 'tab3',
+        path: 'stats',
         component: () => import('@/views/Tab3Page.vue'),
+      },
+      {
+        path: 'profile',
+        component: () => import('@/views/Tab4Page.vue'),
       },
     ],
   },

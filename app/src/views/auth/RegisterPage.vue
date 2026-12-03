@@ -4,7 +4,7 @@
             <div>
 
                 <h1>Créer un compte</h1>
-                <p>Rejoins FocusMe et organise tes études.</p>
+                <p>Rejoins iFocus et organise tes études.</p>
 
                 <ion-item>
                     <ion-input v-model="nom" label="Nom complet" label-placement="floating" type="text"
