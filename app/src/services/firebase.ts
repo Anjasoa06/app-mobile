@@ -3,7 +3,7 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  apiKey: 'TON_API_KEY',
+  apiKey: 'AIzaSyBO5VQO2Z6xH4W8iP5DXrVdzJt3s0g-lXE',
   authDomain: 'ifocus-c3ad3.firebaseapp.com',
   projectId: 'ifocus-c3ad3',
   storageBucket: 'ifocus-c3ad3.firebasestorage.app',
