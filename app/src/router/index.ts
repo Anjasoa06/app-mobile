@@ -40,6 +40,10 @@ const routes: RouteRecordRaw[] = [
                 path: 'matieres',
                 component: () => import('@/views/matieres/MatieresPage.vue'),
             },
+            {
+                path: 'tasks',
+                component: () => import('@/views/Tab2Page.vue'),
+            },
         ],
     },
 
