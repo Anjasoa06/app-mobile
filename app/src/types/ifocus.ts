@@ -5,3 +5,10 @@ export interface Utilisateur {
     dateCreation: string;
 }
 
+export interface Matiere {
+    id: string;
+    nom: string;
+    description: string;
+    couleur: string;
+    dateCreation: string;
+}
