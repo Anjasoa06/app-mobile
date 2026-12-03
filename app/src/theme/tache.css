@@ -1,0 +1,286 @@
+/* ========================================
+   IFOCUS - GESTION DES TÂCHES
+======================================== */
+
+.taches-page {
+  --background: #f7f8fc;
+  --color: #20243a;
+}
+
+.taches-contenu {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) 22px 40px;
+}
+
+.taches-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.taches-header .eyebrow {
+  color: #898da1;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.25px;
+}
+
+.taches-header h1 {
+  margin: 6px 0 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.bouton-flottant {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: #6658e8;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(102, 88, 232, 0.22);
+  font-size: 24px;
+}
+
+.resume-taches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.resume-taches article {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid #eeeef4;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.resume-taches strong {
+  font-size: 22px;
+}
+
+.resume-taches span {
+  margin-top: 3px;
+  color: #898da1;
+  font-size: 11px;
+}
+
+.filtres-taches {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filtres-taches button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid #eeeef4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #7f8294;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.filtres-taches button.actif {
+  border-color: #6658e8;
+  background: #6658e8;
+  color: #ffffff;
+}
+
+.liste-taches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tache-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 92px;
+  padding: 14px;
+  border: 1px solid #eeeef4;
+  border-left: 4px solid #6658e8;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(32, 36, 58, 0.035);
+}
+
+.tache-check {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border: 1.5px solid #d6d7e2;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #ffffff;
+}
+
+.tache-check.terminee {
+  border-color: #6658e8;
+  background: #6658e8;
+}
+
+.tache-corps {
+  flex: 1;
+  min-width: 0;
+}
+
+.tache-titre-ligne {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tache-titre-ligne h2 {
+  margin: 0;
+  color: #303449;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.tache-titre-ligne h2.termine {
+  color: #a4a6b2;
+  text-decoration: line-through;
+}
+
+.tache-corps > p {
+  margin: 7px 0;
+  color: #898da1;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.badge-priorite {
+  flex: 0 0 auto;
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.badge-priorite.priorite-faible {
+  background: #e8f8ef;
+  color: #329b63;
+}
+
+.badge-priorite.priorite-moyenne {
+  background: #fff2e7;
+  color: #d87b32;
+}
+
+.badge-priorite.priorite-elevee {
+  background: #fdebef;
+  color: #dc6078;
+}
+
+.tache-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 9px;
+  color: #989bac;
+  font-size: 10px;
+}
+
+.tache-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tache-meta ion-icon {
+  font-size: 12px;
+}
+
+.tache-actions {
+  display: flex;
+  flex-direction: column;
+  margin: -7px -8px -7px 0;
+}
+
+.tache-actions ion-button {
+  height: 32px;
+  margin: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --color: #7770a8;
+}
+
+.taches-message {
+  padding: 32px 15px;
+  color: #898da1;
+  text-align: center;
+}
+
+.taches-erreur {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fdebef;
+  color: #c94f68;
+  font-size: 12px;
+}
+
+ion-modal.modal-tache {
+  --border-radius: 24px 24px 0 0;
+  --height: 82%;
+}
+
+.modal-tache ion-toolbar {
+  --background: #ffffff;
+  --color: #20243a;
+}
+
+.modal-tache ion-content {
+  --background: #f7f8fc;
+  --color: #20243a;
+}
+
+.modal-tache ion-item {
+  --background: #ffffff;
+  --border-color: #eeeef4;
+  --highlight-color-focused: #6658e8;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+
+.modal-tache .bouton-ajouter {
+  --background: #6658e8;
+  --border-radius: 12px;
+  --box-shadow: 0 8px 18px rgba(102, 88, 232, 0.18);
+  height: 48px;
+  margin-top: 18px;
+  text-transform: none;
+}
+
+@media (max-width: 480px) {
+  .taches-contenu {
+    padding-inline: 16px;
+  }
+
+  .resume-taches article {
+    padding: 12px 10px;
+  }
+
+  .tache-card {
+    gap: 9px;
+  }
+
+  ion-modal.modal-tache {
+    --height: 88%;
+  }
+}

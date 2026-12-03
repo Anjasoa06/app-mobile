@@ -1,4 +1,4 @@
-import type { Utilisateur, Matiere } from '@/types/ifocus';
+import type { Utilisateur, Matiere, Tache } from '@/types/ifocus';
 
 export function estUtilisateur(x: unknown): x is Utilisateur {
     return (
@@ -37,5 +37,29 @@ export function estMatiere(x: unknown): x is Matiere {
         && 'dateCreation' in x
         && typeof x.dateCreation === 'string'
         && !Number.isNaN(Date.parse(x.dateCreation))
+    );
+}
+
+export function estTache(x: unknown): x is Tache {
+    if (typeof x !== 'object' || x === null) {
+        return false;
+    }
+
+    const tache = x as Record<string, unknown>;
+
+    return (
+        typeof tache.id === 'string'
+        && tache.id.trim().length > 0
+        && typeof tache.titre === 'string'
+        && tache.titre.trim().length > 0
+        && typeof tache.description === 'string'
+        && typeof tache.matiereId === 'string'
+        && typeof tache.matiereNom === 'string'
+        && typeof tache.dateLimite === 'string'
+        && !Number.isNaN(Date.parse(tache.dateLimite))
+        && ['faible', 'moyenne', 'elevee'].includes(String(tache.priorite))
+        && ['a-faire', 'en-cours', 'terminee'].includes(String(tache.statut))
+        && typeof tache.dateCreation === 'string'
+        && !Number.isNaN(Date.parse(tache.dateCreation))
     );
 }
