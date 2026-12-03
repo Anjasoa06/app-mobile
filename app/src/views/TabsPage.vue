@@ -1,6 +1,19 @@
 <template>
   <ion-page>
     <ion-tabs>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>IFocus</ion-title>
+
+          <ion-buttons slot="end">
+            <ion-button @click="gererDeconnexion">
+              <ion-icon :icon="logOutOutline" slot="start" />
+              Déconnexion
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
       <ion-router-outlet />
 
       <ion-tab-bar slot="bottom" class="ifocus-tab-bar">
@@ -11,7 +24,7 @@
 
         <ion-tab-button tab="profile" href="/tabs/matieres">
           <ion-icon :icon="bookOutline" />
-          <ion-label>Matieres</ion-label>
+          <ion-label>Matières</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="tasks" href="/tabs/tasks">
@@ -24,12 +37,13 @@
           <ion-label>Stats</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
-
     </ion-tabs>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
+
 import {
   IonIcon,
   IonLabel,
@@ -38,15 +52,33 @@ import {
   IonTabBar,
   IonTabButton,
   IonTabs,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
+  IonButton,
 } from '@ionic/vue';
 
 import {
   bookOutline,
   checkboxOutline,
   homeOutline,
-  personOutline,
   statsChartOutline,
+  logOutOutline,
 } from 'ionicons/icons';
+
+import { deconnecter } from '@/services/firebase';
+
+const router = useRouter();
+
+async function gererDeconnexion(): Promise<void> {
+  try {
+    await deconnecter();
+    await router.replace('/login');
+  } catch (erreur) {
+    console.error('Erreur lors de la déconnexion :', erreur);
+  }
+}
 </script>
 
 <style>
@@ -73,6 +105,17 @@ import {
 
 .ifocus-tab-bar ion-tab-button ion-label {
   margin-top: 4px;
+  font-weight: 600;
+}
+
+ion-toolbar {
+  --background: #ffffff;
+  --color: #25243a;
+}
+
+ion-toolbar ion-button {
+  --color: #6658e8;
+  font-size: 12px;
   font-weight: 600;
 }
 </style>
