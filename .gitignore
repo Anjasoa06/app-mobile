@@ -1,6 +1,7 @@
-# Specifies intentionally untracked files to ignore when using Git
-# http://git-scm.com/docs/gitignore
 
+# ==============================
+# FICHIERS TEMPORAIRES
+# ==============================
 *~
 *.sw[mnpcod]
 .tmp
@@ -8,31 +9,91 @@
 *.tmp.*
 *.sublime-project
 *.sublime-workspace
+
+# ==============================
+# SYSTEME
+# ==============================
 .DS_Store
 Thumbs.db
 UserInterfaceState.xcuserstate
 $RECYCLE.BIN/
+Desktop.ini
 
+# ==============================
+# LOGS
+# ==============================
 *.log
 log.txt
 npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-/.idea
-/.ionic
-/.sass-cache
-/.sourcemaps
-/.versions
-/.vscode/*
-!/.vscode/extensions.json
-/coverage
-/dist
-/node_modules
-/platforms
-/plugins
-/www
+# ==============================
+# IDE
+# ==============================
+.idea/
+.vscode/*
+!.vscode/extensions.json
 
-# Playwright
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+# ==============================
+# IONIC
+# ==============================
+.ionic/
+.sass-cache/
+.sourcemaps/
+.versions/
+
+# ==============================
+# NODE.JS / NPM
+# ==============================
+**/node_modules/
+**/dist/
+**/coverage/
+**/*.tsbuildinfo
+
+# ==============================
+# VITE
+# ==============================
+**/*.local
+**/.vite/
+
+# ==============================
+# CAPACITOR / ANDROID
+# ==============================
+app/android/.gradle/
+app/android/.idea/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/.externalNativeBuild/
+app/android/.cxx/
+
+# ==============================
+# PLAYWRIGHT
+# ==============================
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+
+# ==============================
+# PLATEFORMES / PLUGINS
+# ==============================
+/platforms/
+/plugins/
+/www/
+
+# ==============================
+# VARIABLES D'ENVIRONNEMENT
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# ==============================
+# CREDENTIALS FIREBASE PRIVES
+# ==============================
+serviceAccount*.json
+firebase-adminsdk*.json
+*-firebase-adminsdk-*.json

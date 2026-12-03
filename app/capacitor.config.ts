@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.itu.appmobile',
-  appName: 'App Mobile',
+  appId: 'com.itu.focusme',
+  appName: 'mIFocus',
   webDir: 'dist'
 };
 
