@@ -122,7 +122,7 @@ async function seConnecter() {
             password.value
         );
 
-        await router.replace('/matieres');
+        await router.replace('/tabs/dashboard');
 
         succes.value = 'Connexion réussie !';
 

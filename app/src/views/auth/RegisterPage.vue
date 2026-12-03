@@ -169,7 +169,7 @@ async function inscrire(): Promise<void> {
 
         succes.value = 'Compte créé avec succès !';
 
-        await router.replace('/tabs/tab1');
+        await router.replace('/tabs/dashboard');
 
     } catch (e) {
         console.error('Erreur inscription :', e);

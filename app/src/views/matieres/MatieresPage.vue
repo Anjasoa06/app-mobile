@@ -5,11 +5,7 @@
                 <ion-title>Mes matières</ion-title>
             </ion-toolbar>
         </ion-header>
-        <ion-button expand="block" @click="ouvrirFormulaire">
-            <ion-icon :icon="addOutline" slot="start" />
-            Ajouter une matière
-        </ion-button>
-        <ion-modal :is-open="formulaireOuvert" @didDismiss="formulaireOuvert = false">
+        <ion-modal class="modal-matiere" :is-open="formulaireOuvert" @didDismiss="formulaireOuvert = false">
             <ion-header>
                 <ion-toolbar>
                     <ion-title>
@@ -46,12 +42,16 @@
             </ion-content>
         </ion-modal>
 
-        <ion-content class="ion-padding">
+        <ion-content class="ion-padding matieres-page">
 
             <div class="matieres-header">
                 <h1>Mes matières</h1>
                 <p>Organise tes matières et suis tes études.</p>
             </div>
+            <ion-button expand="block" class="bouton-ajouter" @click="ouvrirFormulaire">
+                <ion-icon :icon="addOutline" slot="start" />
+                Ajouter une matière
+            </ion-button>
 
             <div class="matieres-liste">
 
@@ -112,6 +112,7 @@ import { addOutline, createOutline, trashOutline } from 'ionicons/icons';
 import type { Matiere } from '@/types/ifocus';
 import { recupererMatieres } from '@/services/matiere';
 import { creerMatiere, modifierMatiere, supprimerMatiere } from '@/services/matiere';
+import '@/theme/matiere.css';
 
 const matieres = ref<Matiere[]>([]);
 const chargement = ref<boolean>(false);

@@ -1,3 +1,4 @@
+
 <template>
   <ion-page>
     <ion-tabs>
@@ -5,7 +6,8 @@
       <ion-header>
         <ion-toolbar>
           <ion-title>IFocus</ion-title>
-          <ion-label v-if="utilisateur">
+
+          <ion-label v-if="utilisateur" class="salutation">
             Bonjour {{ utilisateur.nom }} !
           </ion-label>
 
@@ -21,20 +23,17 @@
       <ion-router-outlet></ion-router-outlet>
 
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="tab1" href="/tabs/tab1">
-          <ion-icon aria-hidden="true" :icon="triangle" />
-          <ion-label>Tab 1</ion-label>
+
+        <ion-tab-button tab="dashboard" href="/tabs/dashboard">
+          <ion-icon :icon="homeOutline" />
+          <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="tab2" href="/tabs/tab2">
-          <ion-icon aria-hidden="true" :icon="ellipse" />
-          <ion-label>Tab 2</ion-label>
+        <ion-tab-button tab="matieres" href="/tabs/matieres">
+          <ion-icon :icon="bookOutline" />
+          <ion-label>Matières</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button tab="tab3" href="/tabs/tab3">
-          <ion-icon aria-hidden="true" :icon="square" />
-          <ion-label>Tab 3</ion-label>
-        </ion-tab-button>
       </ion-tab-bar>
 
     </ion-tabs>
@@ -42,7 +41,9 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+
 import {
   IonTabBar,
   IonTabButton,
@@ -58,20 +59,22 @@ import {
   IonButton
 } from '@ionic/vue';
 
-import { ellipse, square, triangle, logOutOutline } from 'ionicons/icons';
-import { deconnecter } from '@/services/firebase';
+import {
+  homeOutline,
+  bookOutline,
+  logOutOutline
+} from 'ionicons/icons';
 
+import { deconnecter } from '@/services/firebase';
 import { recupererProfilUtilisateur } from '@/services/utilisateur';
 import type { Utilisateur } from '@/types/ifocus';
-import { ref, onMounted } from 'vue';
 
 const utilisateur = ref<Utilisateur | null>(null);
+const router = useRouter();
 
 onMounted(async () => {
   utilisateur.value = await recupererProfilUtilisateur();
 });
-
-const router = useRouter();
 
 async function gererDeconnexion(): Promise<void> {
   try {
