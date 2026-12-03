@@ -1,40 +1,67 @@
 <template>
     <ion-page>
-        <ion-content class="ion-padding">
-            <div class="login-container">
+        <ion-content class="auth-page">
+            <div class="auth-shell">
+                <div class="auth-card">
 
-                <h1>FocusMe</h1>
-                <p>Organise tes études, atteins tes objectifs.</p>
+                    <img :src="logo" alt="Logo IFocus" class="auth-logo" />
 
-                <h2>Bienvenue !</h2>
-                <p>Connecte-toi à ton compte.</p>
+                    <p class="auth-subtitle">
+                        Organise tes études, atteins tes objectifs.
+                    </p>
 
-                <ion-item>
-                    <ion-input v-model="email" label="Adresse e-mail" label-placement="floating" type="email"
-                        placeholder="exemple@email.com" />
-                </ion-item>
+                    <h2 class="auth-heading">Bienvenue !</h2>
+                    <p class="auth-description">
+                        Connecte-toi à ton compte.
+                    </p>
 
-                <ion-item>
-                    <ion-input v-model="password" label="Mot de passe" label-placement="floating" type="password"
-                        placeholder="Ton mot de passe" />
-                </ion-item>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="email"
+                            label="Adresse e-mail"
+                            label-placement="floating"
+                            type="email"
+                            placeholder="exemple@email.com"
+                        />
+                    </ion-item>
 
-                <p v-if="erreur" role="alert">
-                    {{ erreur }}
-                </p>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="password"
+                            label="Mot de passe"
+                            label-placement="floating"
+                            type="password"
+                            placeholder="Ton mot de passe"
+                        />
+                    </ion-item>
 
-                <p v-if="succes" role="status">
-                    {{ succes }}
-                </p>
-                <ion-button expand="block" @click="seConnecter" :disabled="chargement">
-                    {{ chargement ? 'Connexion...' : 'Se connecter' }}
-                </ion-button>
+                    <p v-if="erreur" class="auth-error" role="alert">
+                        {{ erreur }}
+                    </p>
 
-                <p class="register-link">
-                    Pas encore de compte ?
-                    <a href="/register">S'inscrire</a>
-                </p>
+                    <p v-if="succes" class="auth-success" role="status">
+                        {{ succes }}
+                    </p>
 
+                    <ion-button
+                        expand="block"
+                        class="auth-submit"
+                        @click="seConnecter"
+                        :disabled="chargement"
+                    >
+                        {{ chargement ? 'Connexion...' : 'Se connecter' }}
+                    </ion-button>
+
+                    <p class="auth-footer">
+                        Pas encore de compte ?
+                        <a href="/register" class="auth-link">S'inscrire</a>
+                    </p>
+
+                    <p class="auth-decoration">
+                        ✦ Un petit pas chaque jour ✦
+                    </p>
+
+                </div>
             </div>
         </ion-content>
     </ion-page>
@@ -54,6 +81,9 @@ import {
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { auth } from '@/services/firebase';
+
+import logo from '@/assets/images/focus-logo.webp';
+import '@/theme/auth.css';
 
 import { useRouter } from 'vue-router';
 const router = useRouter();
