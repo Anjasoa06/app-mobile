@@ -9,6 +9,11 @@
           <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
+        <ion-tab-button tab="profile" href="/tabs/matieres">
+          <ion-icon :icon="bookOutline" />
+          <ion-label>Matieres</ion-label>
+        </ion-tab-button>
+
         <ion-tab-button tab="tasks" href="/tabs/tasks">
           <ion-icon :icon="checkboxOutline" />
           <ion-label>Tâches</ion-label>
@@ -17,11 +22,6 @@
         <ion-tab-button tab="stats" href="/tabs/stats">
           <ion-icon :icon="statsChartOutline" />
           <ion-label>Stats</ion-label>
-        </ion-tab-button>
-
-        <ion-tab-button tab="profile" href="/tabs/profile">
-          <ion-icon :icon="personOutline" />
-          <ion-label>Profil</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
 
@@ -41,6 +41,7 @@ import {
 } from '@ionic/vue';
 
 import {
+  bookOutline,
   checkboxOutline,
   homeOutline,
   personOutline,
