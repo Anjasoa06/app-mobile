@@ -1,5 +1,16 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import MatieresPage from '@/views/matieres/MatieresPage.vue';
+
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/services/firebase';
+import path from 'path/win32';
+
+const verifierAuthentification = new Promise<void>((resolve) => {
+  onAuthStateChanged(auth, () => {
+    resolve();
+  });
+});
 
 const routes: RouteRecordRaw[] = [
   {
@@ -39,6 +50,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/Tab4Page.vue'),
       },
     ],
+  },
+  {
+    path: '/matieres',
+    component: MatieresPage,
   },
 ];
 

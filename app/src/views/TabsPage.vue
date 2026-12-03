@@ -24,6 +24,7 @@
           <ion-label>Profil</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
+
     </ion-tabs>
   </ion-page>
 </template>

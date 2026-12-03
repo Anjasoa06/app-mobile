@@ -27,7 +27,7 @@ Chaque étudiant possède son propre compte.
 - [ ] Gestion du profil.
 - [ ] Modification du profil.
 - [ ] Mot de passe oublié.
-- [ ] Protection des routes.
+- [x] Protection des routes.
 - [ ] Séparation des données entre utilisateurs.
 
 ### 3.2. Dashboard
