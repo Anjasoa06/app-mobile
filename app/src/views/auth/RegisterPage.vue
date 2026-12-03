@@ -63,6 +63,12 @@ import {
 
 import { ref } from 'vue';
 
+import { creerProfilUtilisateur } from '@/services/utilisateur';
+
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
 const nom = ref('');
 const email = ref('');
 const password = ref('');
@@ -98,32 +104,37 @@ function validerFormulaire(): boolean {
   return true;
 }
 
-async function inscrire() {
-  if (!validerFormulaire()) return;
+async function inscrire(): Promise<void> {
+    if (!validerFormulaire()) {
+        return;
+    }
 
-  erreur.value = '';
-  succes.value = '';
-  chargement.value = true;
+    chargement.value = true;
+    erreur.value = '';
+    succes.value = '';
 
-  try {
-    const resultat = await createUserWithEmailAndPassword(
-      auth,
-      email.value,
-      password.value
-    );
+    try {
+        const resultat = await createUserWithEmailAndPassword(
+            auth,
+            email.value,
+            password.value
+        );
 
-    await updateProfile(resultat.user, {
-      displayName: nom.value
-    });
+        await updateProfile(resultat.user, {
+            displayName: nom.value.trim()
+        });
 
-    succes.value = 'Ton compte a été créé avec succès !';
+        await creerProfilUtilisateur();
 
-  } catch (error) {
-    erreur.value = 'Une erreur est survenue lors de la création du compte.';
-    console.error(error);
+        succes.value = 'Compte créé avec succès !';
 
-  } finally {
-    chargement.value = false;
-  }
+        await router.replace('/tabs/tab1');
+
+    } catch (e) {
+        console.error('Erreur inscription :', e);
+        erreur.value = 'Une erreur est survenue lors de la création du compte.';
+    } finally {
+        chargement.value = false;
+    }
 }
 </script>

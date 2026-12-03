@@ -55,6 +55,9 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { auth } from '@/services/firebase';
 
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
 const email = ref('');
 const password = ref('');
 const erreur = ref('');
@@ -88,6 +91,8 @@ async function seConnecter() {
             email.value,
             password.value
         );
+
+        await router.replace('/tabs/tab1');
 
         succes.value = 'Connexion réussie !';
 
