@@ -1,47 +1,87 @@
 <template>
     <ion-page>
-        <ion-content class="ion-padding">
-            <div>
+        <ion-content class="auth-page">
+            <div class="auth-shell">
+                <div class="auth-card">
 
                 <h1>Créer un compte</h1>
                 <p>Rejoins iFocus et organise tes études.</p>
+                    <img :src="logo" alt="Logo IFocus" class="auth-logo" />
 
-                <ion-item>
-                    <ion-input v-model="nom" label="Nom complet" label-placement="floating" type="text"
-                        placeholder="Ton nom" />
-                </ion-item>
+                    <p class="auth-subtitle">
+                        Organise tes études, atteins tes objectifs.
+                    </p>
 
-                <ion-item>
-                    <ion-input v-model="email" label="Adresse e-mail" label-placement="floating" type="email"
-                        placeholder="exemple@email.com" />
-                </ion-item>
+                    <h2 class="auth-heading">Créer un compte</h2>
+                    <p class="auth-description">
+                        Rejoins IFocus et organise tes études.
+                    </p>
 
-                <ion-item>
-                    <ion-input v-model="password" label="Mot de passe" label-placement="floating" type="password" />
-                </ion-item>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="nom"
+                            label="Nom complet"
+                            label-placement="floating"
+                            type="text"
+                            placeholder="Ton nom"
+                        />
+                    </ion-item>
 
-                <ion-item>
-                    <ion-input v-model="confirmation" label="Confirmer le mot de passe" label-placement="floating"
-                        type="password" />
-                </ion-item>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="email"
+                            label="Adresse e-mail"
+                            label-placement="floating"
+                            type="email"
+                            placeholder="exemple@email.com"
+                        />
+                    </ion-item>
 
-                <p v-if="erreur" role="alert">
-                    {{ erreur }}
-                </p>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="password"
+                            label="Mot de passe"
+                            label-placement="floating"
+                            type="password"
+                        />
+                    </ion-item>
 
-                <p v-if="succes" role="status">
-                    {{ succes }}
-                </p>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="confirmation"
+                            label="Confirmer le mot de passe"
+                            label-placement="floating"
+                            type="password"
+                        />
+                    </ion-item>
 
-                <ion-button expand="block" :disabled="chargement" @click="inscrire">
-                    {{ chargement ? 'Inscription...' : 'Créer mon compte' }}
-                </ion-button>
+                    <p v-if="erreur" class="auth-error" role="alert">
+                        {{ erreur }}
+                    </p>
 
-                <p>
-                    Déjà inscrit ?
-                    <a href="/login">Se connecter</a>
-                </p>
+                    <p v-if="succes" class="auth-success" role="status">
+                        {{ succes }}
+                    </p>
 
+                    <ion-button
+                        expand="block"
+                        class="auth-submit"
+                        :disabled="chargement"
+                        @click="inscrire"
+                    >
+                        {{ chargement ? 'Inscription...' : 'Créer mon compte' }}
+                    </ion-button>
+
+                    <p class="auth-footer">
+                        Déjà inscrit ?
+                        <a href="/login" class="auth-link">Se connecter</a>
+                    </p>
+
+                    <p class="auth-decoration">
+                        ✦ Ton organisation commence ici ✦
+                    </p>
+
+                </div>
             </div>
         </ion-content>
     </ion-page>
@@ -62,6 +102,15 @@ import {
 } from '@ionic/vue';
 
 import { ref } from 'vue';
+
+import { creerProfilUtilisateur } from '@/services/utilisateur';
+
+import logo from '@/assets/images/focus-logo.webp';
+import '@/theme/auth.css';
+
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const nom = ref('');
 const email = ref('');
@@ -98,32 +147,37 @@ function validerFormulaire(): boolean {
   return true;
 }
 
-async function inscrire() {
-  if (!validerFormulaire()) return;
+async function inscrire(): Promise<void> {
+    if (!validerFormulaire()) {
+        return;
+    }
 
-  erreur.value = '';
-  succes.value = '';
-  chargement.value = true;
+    chargement.value = true;
+    erreur.value = '';
+    succes.value = '';
 
-  try {
-    const resultat = await createUserWithEmailAndPassword(
-      auth,
-      email.value,
-      password.value
-    );
+    try {
+        const resultat = await createUserWithEmailAndPassword(
+            auth,
+            email.value,
+            password.value
+        );
 
-    await updateProfile(resultat.user, {
-      displayName: nom.value
-    });
+        await updateProfile(resultat.user, {
+            displayName: nom.value.trim()
+        });
 
-    succes.value = 'Ton compte a été créé avec succès !';
+        await creerProfilUtilisateur();
 
-  } catch (error) {
-    erreur.value = 'Une erreur est survenue lors de la création du compte.';
-    console.error(error);
+        succes.value = 'Compte créé avec succès !';
 
-  } finally {
-    chargement.value = false;
-  }
+        await router.replace('/tabs/dashboard');
+
+    } catch (e) {
+        console.error('Erreur inscription :', e);
+        erreur.value = 'Une erreur est survenue lors de la création du compte.';
+    } finally {
+        chargement.value = false;
+    }
 }
 </script>
