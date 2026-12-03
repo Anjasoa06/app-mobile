@@ -4,8 +4,6 @@
             <div class="auth-shell">
                 <div class="auth-card">
 
-                <h1>Créer un compte</h1>
-                <p>Rejoins iFocus et organise tes études.</p>
                     <img :src="logo" alt="Logo IFocus" class="auth-logo" />
 
                     <p class="auth-subtitle">
@@ -171,7 +169,7 @@ async function inscrire(): Promise<void> {
 
         succes.value = 'Compte créé avec succès !';
 
-        await router.replace('/tabs/dashboard');
+        await router.replace('/tabs/tab1');
 
     } catch (e) {
         console.error('Erreur inscription :', e);

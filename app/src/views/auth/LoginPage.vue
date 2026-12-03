@@ -1,62 +1,95 @@
-
 <template>
-  <ion-page>
-    <ion-content class="ion-padding">
-      <div class="login-container">
-        <h1>iFocus</h1>
-        <p>Organise tes études, atteins tes objectifs.</p>
+    <ion-page>
+        <ion-content class="auth-page">
+            <div class="auth-shell">
+                <div class="auth-card">
 
-        <h2>Bienvenue !</h2>
-        <p>Connecte-toi à ton compte.</p>
+                    <img :src="logo" alt="Logo IFocus" class="auth-logo" />
 
-        <ion-item>
-          <ion-input
-            v-model="email"
-            label="Adresse e-mail"
-            label-placement="floating"
-            type="email"
-            placeholder="exemple@email.com"
-          />
-        </ion-item>
+                    <p class="auth-subtitle">
+                        Organise tes études, atteins tes objectifs.
+                    </p>
 
-        <ion-item>
-          <ion-input
-            v-model="password"
-            label="Mot de passe"
-            label-placement="floating"
-            type="password"
-            placeholder="Ton mot de passe"
-          />
-        </ion-item>
+                    <h2 class="auth-heading">Créer un compte</h2>
+                    <p class="auth-description">
+                        Rejoins IFocus et organise tes études.
+                    </p>
 
-        <p v-if="erreur" class="error-message" role="alert">
-          {{ erreur }}
-        </p>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="nom"
+                            label="Nom complet"
+                            label-placement="floating"
+                            type="text"
+                            placeholder="Ton nom"
+                        />
+                    </ion-item>
 
-        <p v-if="succes" class="success-message" role="status">
-          {{ succes }}
-        </p>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="email"
+                            label="Adresse e-mail"
+                            label-placement="floating"
+                            type="email"
+                            placeholder="exemple@email.com"
+                        />
+                    </ion-item>
 
-        <ion-button
-          expand="block"
-          @click="seConnecter"
-          :disabled="chargement"
-        >
-          {{ chargement ? 'Connexion...' : 'Se connecter' }}
-        </ion-button>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="password"
+                            label="Mot de passe"
+                            label-placement="floating"
+                            type="password"
+                        />
+                    </ion-item>
 
-        <p class="register-link">
-          Pas encore de compte ?
-          <router-link to="/register">S'inscrire</router-link>
-        </p>
-      </div>
-    </ion-content>
-  </ion-page>
+                    <ion-item class="auth-field">
+                        <ion-input
+                            v-model="confirmation"
+                            label="Confirmer le mot de passe"
+                            label-placement="floating"
+                            type="password"
+                        />
+                    </ion-item>
+
+                    <p v-if="erreur" class="auth-error" role="alert">
+                        {{ erreur }}
+                    </p>
+
+                    <p v-if="succes" class="auth-success" role="status">
+                        {{ succes }}
+                    </p>
+
+                    <ion-button
+                        expand="block"
+                        class="auth-submit"
+                        :disabled="chargement"
+                        @click="inscrire"
+                    >
+                        {{ chargement ? 'Inscription...' : 'Créer mon compte' }}
+                    </ion-button>
+
+                    <p class="auth-footer">
+                        Déjà inscrit ?
+                        <a href="/login" class="auth-link">Se connecter</a>
+                    </p>
+
+                    <p class="auth-decoration">
+                        ✦ Ton organisation commence ici ✦
+                    </p>
+
+                </div>
+            </div>
+        </ion-content>
+    </ion-page>
 </template>
 
+
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { auth } from '@/services/firebase';
 
 import {
   IonPage,
@@ -66,99 +99,83 @@ import {
   IonButton
 } from '@ionic/vue';
 
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { FirebaseError } from 'firebase/app';
-import { auth } from '@/services/firebase';
+import { ref } from 'vue';
+
+import { creerProfilUtilisateur } from '@/services/utilisateur';
+
+import logo from '@/assets/images/focus-logo.webp';
+import '@/theme/auth.css';
+
+import { useRouter } from 'vue-router';
 
 const router = useRouter();
 
+const nom = ref('');
 const email = ref('');
 const password = ref('');
+const confirmation = ref('');
+
 const erreur = ref('');
 const succes = ref('');
 const chargement = ref(false);
 
-async function seConnecter() {
+function validerFormulaire(): boolean {
   erreur.value = '';
-  succes.value = '';
 
-  if (!email.value || !password.value) {
+  if (!nom.value || !email.value || !password.value || !confirmation.value) {
     erreur.value = 'Veuillez remplir tous les champs.';
-    return;
+    return false;
   }
 
   if (!email.value.includes('@')) {
     erreur.value = 'Adresse e-mail invalide.';
-    return;
+    return false;
   }
 
   if (password.value.length < 6) {
     erreur.value = 'Le mot de passe doit contenir au moins 6 caractères.';
-    return;
+    return false;
   }
 
-  chargement.value = true;
+  if (password.value !== confirmation.value) {
+    erreur.value = 'Les mots de passe ne correspondent pas.';
+    return false;
+  }
 
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      email.value,
-      password.value
-    );
+  return true;
+}
 
-    succes.value = 'Connexion réussie !';
-
-    // Redirection vers le dashboard
-    await router.replace('/tabs/dashboard');
-
-  } catch (error) {
-    if (error instanceof FirebaseError) {
-      switch (error.code) {
-        case 'auth/invalid-credential':
-          erreur.value = 'E-mail ou mot de passe incorrect.';
-          break;
-
-        case 'auth/too-many-requests':
-          erreur.value = 'Trop de tentatives. Réessaie plus tard.';
-          break;
-
-        case 'auth/network-request-failed':
-          erreur.value = 'Problème de connexion Internet.';
-          break;
-
-        default:
-          erreur.value = 'Une erreur est survenue lors de la connexion.';
-      }
-    } else {
-      erreur.value = 'Une erreur inattendue est survenue.';
+async function inscrire(): Promise<void> {
+    if (!validerFormulaire()) {
+        return;
     }
-  } finally {
-    chargement.value = false;
-  }
+
+    chargement.value = true;
+    erreur.value = '';
+    succes.value = '';
+
+    try {
+        const resultat = await createUserWithEmailAndPassword(
+            auth,
+            email.value,
+            password.value
+        );
+
+        await updateProfile(resultat.user, {
+            displayName: nom.value.trim()
+        });
+
+        await creerProfilUtilisateur();
+
+        succes.value = 'Compte créé avec succès !';
+
+        await router.replace('/tabs/tab1');
+
+    } catch (e) {
+        console.error('Erreur inscription :', e);
+        erreur.value = 'Une erreur est survenue lors de la création du compte.';
+    } finally {
+        chargement.value = false;
+    }
 }
 </script>
-
-<style scoped>
-.login-container {
-  max-width: 420px;
-  margin: 60px auto;
-}
-
-h1 {
-  text-align: center;
-  font-size: 36px;
-  font-weight: bold;
-}
-
-.register-link {
-  text-align: center;
-}
-
-.error-message {
-  color: #d93025;
-}
-
-.success-message {
-  color: #198754;
-}
-</style>
