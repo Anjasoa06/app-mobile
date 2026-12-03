@@ -1,3 +1,4 @@
+
 <template>
     <ion-page>
         <ion-content class="auth-page">
@@ -10,20 +11,10 @@
                         Organise tes études, atteins tes objectifs.
                     </p>
 
-                    <h2 class="auth-heading">Créer un compte</h2>
+                    <h2 class="auth-heading">Bienvenue sur IFocus</h2>
                     <p class="auth-description">
-                        Rejoins IFocus et organise tes études.
+                        Connecte-toi pour retrouver ton espace de travail.
                     </p>
-
-                    <ion-item class="auth-field">
-                        <ion-input
-                            v-model="nom"
-                            label="Nom complet"
-                            label-placement="floating"
-                            type="text"
-                            placeholder="Ton nom"
-                        />
-                    </ion-item>
 
                     <ion-item class="auth-field">
                         <ion-input
@@ -44,39 +35,32 @@
                         />
                     </ion-item>
 
-                    <ion-item class="auth-field">
-                        <ion-input
-                            v-model="confirmation"
-                            label="Confirmer le mot de passe"
-                            label-placement="floating"
-                            type="password"
-                        />
-                    </ion-item>
-
                     <p v-if="erreur" class="auth-error" role="alert">
                         {{ erreur }}
-                    </p>
-
-                    <p v-if="succes" class="auth-success" role="status">
-                        {{ succes }}
                     </p>
 
                     <ion-button
                         expand="block"
                         class="auth-submit"
                         :disabled="chargement"
-                        @click="inscrire"
+                        @click="connecter"
                     >
-                        {{ chargement ? 'Inscription...' : 'Créer mon compte' }}
+                        {{ chargement ? 'Connexion...' : 'Se connecter' }}
                     </ion-button>
 
                     <p class="auth-footer">
-                        Déjà inscrit ?
-                        <a href="/login" class="auth-link">Se connecter</a>
+                        Pas encore de compte ?
+                        <a
+                            href="/register"
+                            class="auth-link"
+                            @click.prevent="router.push('/register')"
+                        >
+                            Créer un compte
+                        </a>
                     </p>
 
                     <p class="auth-decoration">
-                        ✦ Ton organisation commence ici ✦
+                        ✦ Chaque session te rapproche de tes objectifs ✦
                     </p>
 
                 </div>
@@ -85,95 +69,54 @@
     </ion-page>
 </template>
 
-
 <script setup lang="ts">
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/services/firebase';
 
 import {
-  IonPage,
-  IonContent,
-  IonItem,
-  IonInput,
-  IonButton
+    IonPage,
+    IonContent,
+    IonItem,
+    IonInput,
+    IonButton
 } from '@ionic/vue';
-
-import { ref } from 'vue';
-
-import { creerProfilUtilisateur } from '@/services/utilisateur';
 
 import logo from '@/assets/images/focus-logo.webp';
 import '@/theme/auth.css';
 
-import { useRouter } from 'vue-router';
-
 const router = useRouter();
 
-const nom = ref('');
 const email = ref('');
 const password = ref('');
-const confirmation = ref('');
 
 const erreur = ref('');
-const succes = ref('');
 const chargement = ref(false);
 
-function validerFormulaire(): boolean {
-  erreur.value = '';
+async function connecter(): Promise<void> {
+    erreur.value = '';
 
-  if (!nom.value || !email.value || !password.value || !confirmation.value) {
-    erreur.value = 'Veuillez remplir tous les champs.';
-    return false;
-  }
-
-  if (!email.value.includes('@')) {
-    erreur.value = 'Adresse e-mail invalide.';
-    return false;
-  }
-
-  if (password.value.length < 6) {
-    erreur.value = 'Le mot de passe doit contenir au moins 6 caractères.';
-    return false;
-  }
-
-  if (password.value !== confirmation.value) {
-    erreur.value = 'Les mots de passe ne correspondent pas.';
-    return false;
-  }
-
-  return true;
-}
-
-async function inscrire(): Promise<void> {
-    if (!validerFormulaire()) {
+    if (!email.value || !password.value) {
+        erreur.value = 'Veuillez remplir tous les champs.';
         return;
     }
 
     chargement.value = true;
-    erreur.value = '';
-    succes.value = '';
 
     try {
-        const resultat = await createUserWithEmailAndPassword(
+        await signInWithEmailAndPassword(
             auth,
-            email.value,
+            email.value.trim(),
             password.value
         );
 
-        await updateProfile(resultat.user, {
-            displayName: nom.value.trim()
-        });
-
-        await creerProfilUtilisateur();
-
-        succes.value = 'Compte créé avec succès !';
-
-        await router.replace('/tabs/tab1');
+        await router.replace('/tabs/dashboard');
 
     } catch (e) {
-        console.error('Erreur inscription :', e);
-        erreur.value = 'Une erreur est survenue lors de la création du compte.';
+        console.error('Erreur connexion :', e);
+        erreur.value = 'Adresse e-mail ou mot de passe incorrect.';
     } finally {
         chargement.value = false;
     }

@@ -1,3 +1,4 @@
+
 <template>
     <ion-page>
         <ion-content class="auth-page">
@@ -72,7 +73,13 @@
 
                     <p class="auth-footer">
                         Déjà inscrit ?
-                        <a href="/login" class="auth-link">Se connecter</a>
+                        <a
+                            href="/login"
+                            class="auth-link"
+                            @click.prevent="router.push('/login')"
+                        >
+                            Se connecter
+                        </a>
                     </p>
 
                     <p class="auth-decoration">
@@ -85,28 +92,28 @@
     </ion-page>
 </template>
 
-
 <script setup lang="ts">
-
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { auth } from '@/services/firebase';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import {
-  IonPage,
-  IonContent,
-  IonItem,
-  IonInput,
-  IonButton
-} from '@ionic/vue';
+    createUserWithEmailAndPassword,
+    updateProfile
+} from 'firebase/auth';
 
-import { ref } from 'vue';
-
+import { auth } from '@/services/firebase';
 import { creerProfilUtilisateur } from '@/services/utilisateur';
+
+import {
+    IonPage,
+    IonContent,
+    IonItem,
+    IonInput,
+    IonButton
+} from '@ionic/vue';
 
 import logo from '@/assets/images/focus-logo.webp';
 import '@/theme/auth.css';
-
-import { useRouter } from 'vue-router';
 
 const router = useRouter();
 
@@ -120,29 +127,29 @@ const succes = ref('');
 const chargement = ref(false);
 
 function validerFormulaire(): boolean {
-  erreur.value = '';
+    erreur.value = '';
 
-  if (!nom.value || !email.value || !password.value || !confirmation.value) {
-    erreur.value = 'Veuillez remplir tous les champs.';
-    return false;
-  }
+    if (!nom.value || !email.value || !password.value || !confirmation.value) {
+        erreur.value = 'Veuillez remplir tous les champs.';
+        return false;
+    }
 
-  if (!email.value.includes('@')) {
-    erreur.value = 'Adresse e-mail invalide.';
-    return false;
-  }
+    if (!email.value.includes('@')) {
+        erreur.value = 'Adresse e-mail invalide.';
+        return false;
+    }
 
-  if (password.value.length < 6) {
-    erreur.value = 'Le mot de passe doit contenir au moins 6 caractères.';
-    return false;
-  }
+    if (password.value.length < 6) {
+        erreur.value = 'Le mot de passe doit contenir au moins 6 caractères.';
+        return false;
+    }
 
-  if (password.value !== confirmation.value) {
-    erreur.value = 'Les mots de passe ne correspondent pas.';
-    return false;
-  }
+    if (password.value !== confirmation.value) {
+        erreur.value = 'Les mots de passe ne correspondent pas.';
+        return false;
+    }
 
-  return true;
+    return true;
 }
 
 async function inscrire(): Promise<void> {
@@ -157,7 +164,7 @@ async function inscrire(): Promise<void> {
     try {
         const resultat = await createUserWithEmailAndPassword(
             auth,
-            email.value,
+            email.value.trim(),
             password.value
         );
 
@@ -169,7 +176,7 @@ async function inscrire(): Promise<void> {
 
         succes.value = 'Compte créé avec succès !';
 
-        await router.replace('/tabs/tab1');
+        await router.replace('/tabs/dashboard');
 
     } catch (e) {
         console.error('Erreur inscription :', e);
