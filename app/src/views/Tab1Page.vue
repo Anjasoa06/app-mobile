@@ -193,6 +193,7 @@ import {
   recupererTaches,
 } from '@/services/tache';
 
+import '@/theme/dashboard.css';
 const router = useRouter();
 
 const tasks = ref<Tache[]>([]);
