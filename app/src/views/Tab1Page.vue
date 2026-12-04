@@ -1,12 +1,15 @@
+
 <template>
   <ion-page>
     <ion-content :fullscreen="true" class="dashboard-content">
       <main class="dashboard">
+
         <header class="topbar">
           <div class="brand">
             <div class="brand-mark">i</div>
             <span>iFocus</span>
           </div>
+
           <button class="icon-button" aria-label="Notifications">
             <ion-icon :icon="notificationsOutline" />
             <span class="notification-dot"></span>
@@ -15,8 +18,10 @@
 
         <section class="welcome">
           <p class="eyebrow">{{ todayLabel }}</p>
-          <h1>Bonjour<span class="wave"> </span></h1>
-          <p class="welcome-subtitle">Prêt à faire avancer tes objectifs ?</p>
+          <h1>Bonjour</h1>
+          <p class="welcome-subtitle">
+            Prêt à faire avancer tes objectifs ?
+          </p>
         </section>
 
         <section class="progress-card">
@@ -25,7 +30,10 @@
               <p class="card-kicker">TA JOURNÉE</p>
               <h2>Tu avances bien !</h2>
             </div>
-            <div class="progress-number">{{ completion }}<span>%</span></div>
+
+            <div class="progress-number">
+              {{ completion }}<span>%</span>
+            </div>
           </div>
 
           <div class="progress-track">
@@ -47,8 +55,8 @@
               <ion-icon :icon="listOutline" />
             </div>
             <p class="stat-label">Total</p>
-            <strong>{{ tasks.length }}</strong>
-            <span class="stat-note">tâches prévues</span>
+            <strong>{{ tasksToday.length }}</strong>
+            <span class="stat-note">tâches du jour</span>
           </article>
 
           <article class="stat-card">
@@ -66,7 +74,7 @@
             </div>
             <p class="stat-label">En attente</p>
             <strong>{{ remainingCount }}</strong>
-            <span class="stat-note">à faire aujourd'hui</span>
+            <span class="stat-note">à terminer</span>
           </article>
         </section>
 
@@ -76,39 +84,65 @@
               <p class="card-kicker">GARDE LE RYTHME</p>
               <h2>Mes tâches du jour</h2>
             </div>
+
             <button class="text-button" @click="goToTasks">
               Tout voir
             </button>
           </div>
 
-          <div class="task-list">
+          <p v-if="chargement" class="dashboard-message">
+            Chargement des tâches...
+          </p>
+
+          <p v-else-if="erreur" class="dashboard-error">
+            {{ erreur }}
+          </p>
+
+          <div v-else-if="tasksToday.length === 0" class="dashboard-empty">
+            <ion-icon :icon="calendarOutline" />
+            <strong>Aucune tâche prévue aujourd'hui</strong>
+            <p>
+              Ajoute une tâche avec une date limite fixée à aujourd'hui
+              pour la voir apparaître ici.
+            </p>
+          </div>
+
+          <div v-else class="task-list">
             <article
-              v-for="task in tasks"
+              v-for="task in tasksToday"
               :key="task.id"
               class="task-row"
-              :class="{ done: task.done }"
+              :class="{ done: task.statut === 'terminee' }"
             >
               <button
                 class="task-check"
-                :class="{ checked: task.done }"
-                :aria-label="task.done
+                :class="{ checked: task.statut === 'terminee' }"
+                :aria-label="task.statut === 'terminee'
                   ? 'Marquer comme non terminée'
                   : 'Marquer comme terminée'"
-                @click="toggleTask(task.id)"
+                @click="toggleTask(task)"
               >
-                <ion-icon v-if="task.done" :icon="checkmarkOutline" />
+                <ion-icon
+                  v-if="task.statut === 'terminee'"
+                  :icon="checkmarkOutline"
+                />
               </button>
 
               <div class="task-info">
-                <strong>{{ task.title }}</strong>
+                <strong>{{ task.titre }}</strong>
                 <span>
-                  <ion-icon :icon="timeOutline" />
-                  {{ task.time }}
+                  <ion-icon :icon="bookOutline" />
+                  {{ task.matiereNom || 'Sans matière' }}
                 </span>
               </div>
 
-              <span class="task-tag" :class="task.categoryClass">
-                {{ task.category }}
+              <span
+                class="task-tag"
+                :class="task.statut === 'terminee'
+                  ? 'tag-green'
+                  : 'tag-violet'"
+              >
+                {{ task.statut === 'terminee' ? 'Terminée' : libellePriorite(task.priorite) }}
               </span>
             </article>
           </div>
@@ -123,6 +157,7 @@
           <ion-icon :icon="sparklesOutline" />
           <span>Un petit pas chaque jour fait la différence.</span>
         </footer>
+
       </main>
     </ion-content>
   </ion-page>
@@ -131,7 +166,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import '@/theme/dashboard.css';
+import { onIonViewWillEnter } from '@ionic/vue';
 
 import {
   IonContent,
@@ -141,6 +176,8 @@ import {
 
 import {
   addOutline,
+  bookOutline,
+  calendarOutline,
   checkmarkCircleOutline,
   checkmarkOutline,
   listOutline,
@@ -149,43 +186,18 @@ import {
   timeOutline,
 } from 'ionicons/icons';
 
-type Task = {
-  id: number;
-  title: string;
-  time: string;
-  category: string;
-  categoryClass: string;
-  done: boolean;
-};
+import type { PrioriteTache, StatutTache, Tache } from '@/types/ifocus';
+
+import {
+  changerStatutTache,
+  recupererTaches,
+} from '@/services/tache';
 
 const router = useRouter();
 
-const tasks = ref<Task[]>([
-  {
-    id: 1,
-    title: 'Terminer le devoir de programmation',
-    time: '09:00',
-    category: 'Études',
-    categoryClass: 'tag-violet',
-    done: true,
-  },
-  {
-    id: 2,
-    title: 'Réviser le cours de base de données',
-    time: '11:00',
-    category: 'Études',
-    categoryClass: 'tag-violet',
-    done: false,
-  },
-  {
-    id: 3,
-    title: 'Faire une séance de sport',
-    time: '16:30',
-    category: 'Personnel',
-    categoryClass: 'tag-green',
-    done: false,
-  },
-]);
+const tasks = ref<Tache[]>([]);
+const chargement = ref(false);
+const erreur = ref('');
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
@@ -193,29 +205,81 @@ const todayLabel = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
 }).format(new Date());
 
+// Retourne une date au format YYYY-MM-DD selon l'heure locale.
+function dateLocale(date: Date): string {
+  const annee = date.getFullYear();
+  const mois = String(date.getMonth() + 1).padStart(2, '0');
+  const jour = String(date.getDate()).padStart(2, '0');
+
+  return `${annee}-${mois}-${jour}`;
+}
+
+const todayKey = dateLocale(new Date());
+
+// Seules les tâches dont la date limite est aujourd'hui apparaissent ici.
+const tasksToday = computed(() =>
+  tasks.value.filter((task) =>
+    dateLocale(new Date(task.dateLimite)) === todayKey
+  )
+);
+
 const completedCount = computed(() =>
-  tasks.value.filter((task) => task.done).length
+  tasksToday.value.filter((task) => task.statut === 'terminee').length
 );
 
 const remainingCount = computed(() =>
-  tasks.value.length - completedCount.value
+  tasksToday.value.filter((task) => task.statut !== 'terminee').length
 );
 
 const completion = computed(() =>
-  tasks.value.length
-    ? Math.round((completedCount.value / tasks.value.length) * 100)
+  tasksToday.value.length
+    ? Math.round((completedCount.value / tasksToday.value.length) * 100)
     : 0
 );
 
-function toggleTask(id: number) {
-  const task = tasks.value.find((item) => item.id === id);
+async function chargerTaches(): Promise<void> {
+  chargement.value = true;
+  erreur.value = '';
 
-  if (task) {
-    task.done = !task.done;
+  try {
+    tasks.value = await recupererTaches();
+  } catch (e) {
+    console.error('Erreur lors du chargement du dashboard :', e);
+    erreur.value = 'Impossible de charger les tâches.';
+  } finally {
+    chargement.value = false;
   }
 }
 
-function goToTasks() {
+async function toggleTask(task: Tache): Promise<void> {
+  const ancienStatut = task.statut;
+
+  const nouveauStatut: StatutTache =
+    ancienStatut === 'terminee' ? 'a-faire' : 'terminee';
+
+  try {
+    await changerStatutTache(task.id, nouveauStatut);
+    task.statut = nouveauStatut;
+  } catch (e) {
+    console.error('Erreur lors du changement de statut :', e);
+    erreur.value = 'Impossible de modifier le statut de cette tâche.';
+  }
+}
+
+function libellePriorite(priorite: PrioriteTache): string {
+  return {
+    faible: 'Faible',
+    moyenne: 'Moyenne',
+    elevee: 'Élevée',
+  }[priorite];
+}
+
+function goToTasks(): void {
   void router.push('/tabs/tasks');
 }
+
+// Ionic rappelle ce hook chaque fois que l'utilisateur revient sur l'onglet.
+onIonViewWillEnter(() => {
+  void chargerTaches();
+});
 </script>
