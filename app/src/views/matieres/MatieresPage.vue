@@ -20,6 +20,10 @@
             </ion-header>
 
             <ion-content class="ion-padding">
+                <ion-refresher slot="fixed" @ionRefresh="actualiser">
+                    <ion-refresher-content pulling-text="Tirer pour actualiser" refreshing-spinner="crescent"
+                        refreshing-text="Actualisation..." />
+                </ion-refresher>
                 <ion-item>
                     <ion-input v-model="nom" label="Nom de la matière" label-placement="floating"
                         placeholder="Ex : Programmation Java" />
@@ -43,6 +47,10 @@
         </ion-modal>
 
         <ion-content class="ion-padding matieres-page">
+            <ion-refresher slot="fixed" @ionRefresh="actualiser">
+                <ion-refresher-content pulling-text="Tirer pour actualiser" refreshing-spinner="crescent"
+                    refreshing-text="Actualisation..." />
+            </ion-refresher>
 
             <div class="matieres-header">
                 <h1>Mes matières</h1>
@@ -104,7 +112,9 @@ import {
     IonToolbar,
     IonTitle,
     IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-    IonButton, IonIcon, IonModal, IonButtons, IonItem, IonInput, IonTextarea, IonLabel
+    IonButton, IonIcon, IonModal, IonButtons, IonItem, IonInput, IonTextarea, IonLabel,
+    IonRefresher,
+    IonRefresherContent
 } from '@ionic/vue';
 
 import { addOutline, createOutline, trashOutline } from 'ionicons/icons';
@@ -135,6 +145,14 @@ async function chargerMatieres(): Promise<void> {
         erreur.value = 'Impossible de charger les matières.';
     } finally {
         chargement.value = false;
+    }
+}
+
+async function actualiser(event: CustomEvent): Promise<void> {
+    try {
+        await chargerMatieres();
+    } finally {
+        (event.target as HTMLIonRefresherElement).complete();
     }
 }
 

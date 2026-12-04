@@ -1,21 +1,23 @@
 
 /* ========================================
    IFOCUS - GESTION DES MATIÈRES
+   THÈME NOIR ET BLEU
 ======================================== */
 
 /* ARRIÈRE-PLAN PRINCIPAL */
+
 .matieres-page {
     --background: linear-gradient(
-        145deg,
+        160deg,
         #050505 0%,
-        #10172f 35%,
-        #24143d 70%,
-        #35172f 100%
+        #0a1428 55%,
+        #102747 100%
     );
-    --color: #ffffff;
+    --color: #f5f7ff;
 }
 
 /* EN-TÊTE */
+
 .matieres-header {
     margin: 15px 0 25px;
 }
@@ -28,11 +30,12 @@
 }
 
 .matieres-header p {
-    color: #c0bfd0;
+    color: #aab9d3;
     font-size: 14px;
 }
 
 /* BOUTONS */
+
 ion-button {
     --border-radius: 13px;
     font-weight: 700;
@@ -41,18 +44,18 @@ ion-button {
 
 .matieres-page .bouton-ajouter {
     --background: linear-gradient(
-        100deg,
-        #9270f5,
-        #b56ee8,
-        #e77abf
+        110deg,
+        #6658e8,
+        #9270f5
     );
     --color: #ffffff;
     height: 48px;
     margin: 15px 0 25px;
-    --box-shadow: 0 7px 20px rgba(146, 112, 245, 0.25);
+    --box-shadow: 0 7px 20px rgba(102, 88, 232, 0.25);
 }
 
 /* LISTE DES MATIÈRES */
+
 .matieres-liste {
     display: flex;
     flex-direction: column;
@@ -60,12 +63,13 @@ ion-button {
 }
 
 /* CARTES */
+
 .matiere-card {
     margin: 0;
     border-radius: 16px;
-    background: rgba(17, 17, 25, 0.82);
-    border: 1px solid rgba(167, 139, 250, 0.2);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    background: rgba(17, 29, 50, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
     backdrop-filter: blur(10px);
 }
 
@@ -80,18 +84,19 @@ ion-button {
 }
 
 .matiere-card ion-card-subtitle {
-    color: #aaa9bd;
+    color: #91a4c5;
     font-size: 12px;
     margin-top: 7px;
 }
 
 .matiere-card ion-card-content {
-    color: #d0cedb;
+    color: #cbd6eb;
     font-size: 14px;
     line-height: 1.6;
 }
 
 /* ACTIONS DES CARTES */
+
 .actions-matiere {
     display: flex;
     justify-content: flex-end;
@@ -105,19 +110,20 @@ ion-button {
 }
 
 .actions-matiere ion-button[color="danger"] {
-    --color: #ff718d;
+    --color: #ff8e8e;
 }
 
 /* MESSAGES */
+
 .message-erreur {
-    color: #ff718d;
+    color: #ff8e8e;
     background: rgba(255, 113, 141, 0.1);
     padding: 12px;
     border-radius: 12px;
 }
 
 .message-vide {
-    color: #c0bfd0;
+    color: #aab9d3;
     text-align: center;
     padding: 35px 15px;
 }
@@ -127,7 +133,7 @@ ion-button {
 ======================================== */
 
 ion-modal.modal-matiere {
-    --background: rgba(15, 15, 25, 0.88);
+    --background: #0a1428;
     --border-radius: 24px;
     --height: 75%;
     backdrop-filter: blur(12px);
@@ -138,7 +144,7 @@ ion-modal.modal-matiere {
 }
 
 .modal-matiere ion-toolbar {
-    --background: rgba(20, 18, 32, 0.9);
+    --background: #0d1930;
     --color: #ffffff;
 }
 
@@ -148,15 +154,15 @@ ion-modal.modal-matiere {
 }
 
 .modal-matiere ion-content {
-    --background: rgba(15, 15, 25, 0.88);
+    --background: #0a1428;
     --color: #ffffff;
 }
 
 .modal-matiere ion-item {
-    --background: rgba(35, 32, 48, 0.75);
+    --background: #111d32;
     --color: #ffffff;
-    --border-color: rgba(167, 139, 250, 0.25);
-    --highlight-color-focused: #a78bfa;
+    --border-color: rgba(148, 163, 184, 0.2);
+    --highlight-color-focused: #9270f5;
     border-radius: 12px;
     margin: 15px 0;
     overflow: hidden;
@@ -165,25 +171,26 @@ ion-modal.modal-matiere {
 .modal-matiere ion-input,
 .modal-matiere ion-textarea {
     --color: #ffffff;
-    --placeholder-color: #9292a2;
+    --placeholder-color: #8294b2;
 }
 
 /* SÉLECTEUR DE COULEUR */
+
 .choix-couleur {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin: 25px 5px;
-    color: #ffffff;
+    color: #f5f7ff;
 }
 
 .selecteur-couleur {
     width: 55px;
     height: 40px;
     padding: 3px;
-    border: 1px solid rgba(167, 139, 250, 0.3);
+    border: 1px solid rgba(148, 163, 184, 0.25);
     border-radius: 10px;
-    background: rgba(35, 32, 48, 0.75);
+    background: #111d32;
     cursor: pointer;
 }
 

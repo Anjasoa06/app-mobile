@@ -1,0 +1,159 @@
+
+/* ==============================
+   NAVBAR DU HAUT
+================================ */
+
+ion-header {
+    box-shadow: none;
+}
+
+ion-header ion-toolbar {
+    --background: linear-gradient(
+        110deg,
+        #050505 0%,
+        #101b35 55%,
+        #172b50 100%
+    );
+
+    --color: #ffffff;
+    --border-color: rgba(100, 140, 220, 0.2);
+
+    --min-height: 70px;
+    min-height: 70px;
+}
+
+.logo-title {
+    display: flex;
+    align-items: center;
+    height: 70px;
+    padding: 0;
+}
+
+.navbar-logo {
+    display: block;
+    width: 125px;
+    height: 70px;
+    object-fit: contain;
+}
+
+/* Bouton déconnexion */
+
+ion-header ion-toolbar ion-button.logout-button {
+    --color: #ffffff !important;
+    --background: rgba(255, 255, 255, 0.12);
+    --background-hover: rgba(255, 255, 255, 0.2);
+
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: none;
+}
+
+ion-header ion-toolbar ion-button.logout-button::part(native) {
+    color: #ffffff !important;
+}
+
+ion-header ion-toolbar ion-button.logout-button ion-icon {
+    color: #ffffff !important;
+}
+
+/* ==============================
+   NAVBAR DU BAS
+================================ */
+
+ion-tab-bar.ifocus-tab-bar {
+    --background: linear-gradient(
+        110deg,
+        #050505 0%,
+        #101b35 55%,
+        #172b50 100%
+    );
+
+    --border: none;
+    --color: #b5c0d8;
+    --color-selected: #ffffff;
+
+    height: 72px;
+    padding: 8px 10px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Boutons individuels */
+
+ion-tab-bar.ifocus-tab-bar ion-tab-button {
+    --background: transparent;
+    --background-focused: rgba(167, 139, 250, 0.12);
+    --color: #b5c0d8;
+    --color-selected: #ffffff;
+    --ripple-color: rgba(167, 139, 250, 0.2);
+
+    min-height: 54px;
+    max-height: 54px;
+    margin: 0 4px;
+
+    border-radius: 14px;
+    overflow: hidden;
+
+    transition: background 0.2s ease;
+}
+
+/* Icônes */
+
+ion-tab-bar.ifocus-tab-bar ion-tab-button ion-icon {
+    color: #b5c0d8;
+    font-size: 20px;
+}
+
+/* Textes */
+
+ion-tab-bar.ifocus-tab-bar ion-tab-button ion-label {
+    color: #b5c0d8;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Onglet actif */
+
+ion-tab-bar.ifocus-tab-bar ion-tab-button.tab-selected {
+    --background: linear-gradient(
+        135deg,
+        #6658e8,
+        #9270f5
+    );
+
+    --color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(102, 88, 232, 0.3);
+}
+
+ion-tab-bar.ifocus-tab-bar ion-tab-button.tab-selected ion-icon,
+ion-tab-bar.ifocus-tab-bar ion-tab-button.tab-selected ion-label {
+    color: #ffffff;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 480px) {
+    .navbar-logo {
+        width: 110px;
+        height: 70px;
+    }
+
+    ion-header ion-toolbar ion-button {
+        font-size: 11px;
+    }
+
+    ion-tab-bar.ifocus-tab-bar ion-tab-button {
+        margin: 0 2px;
+        border-radius: 12px;
+    }
+}

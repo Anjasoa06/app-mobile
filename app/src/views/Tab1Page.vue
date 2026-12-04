@@ -1,24 +1,23 @@
-
 <template>
   <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          <h1>Bonjour<span v-if="nomUtilisateur">, {{ nomUtilisateur }}</span> !</h1>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
     <ion-content :fullscreen="true" class="dashboard-content">
+      <ion-refresher slot="fixed" @ionRefresh="actualiser">
+        <ion-refresher-content pulling-text="Tirer pour actualiser" refreshing-spinner="crescent"
+          refreshing-text="Actualisation..." />
+      </ion-refresher>
+
       <main class="dashboard">
-
-        <header class="topbar">
-          <div class="brand">
-            <div class="brand-mark">i</div>
-            <span>iFocus</span>
-          </div>
-
-          <button class="icon-button" aria-label="Notifications">
-            <ion-icon :icon="notificationsOutline" />
-            <span class="notification-dot"></span>
-          </button>
-        </header>
 
         <section class="welcome">
           <p class="eyebrow">{{ todayLabel }}</p>
-          <h1>Bonjour</h1>
+          <h1>Bonjour<span v-if="nomUtilisateur">, {{ nomUtilisateur }}</span> !</h1>
           <p class="welcome-subtitle">
             Prêt à faire avancer tes objectifs ?
           </p>
@@ -37,10 +36,7 @@
           </div>
 
           <div class="progress-track">
-            <div
-              class="progress-fill"
-              :style="{ width: `${completion}%` }"
-            ></div>
+            <div class="progress-fill" :style="{ width: `${completion}%` }"></div>
           </div>
 
           <div class="progress-bottom">
@@ -108,24 +104,12 @@
           </div>
 
           <div v-else class="task-list">
-            <article
-              v-for="task in tasksToday"
-              :key="task.id"
-              class="task-row"
-              :class="{ done: task.statut === 'terminee' }"
-            >
-              <button
-                class="task-check"
-                :class="{ checked: task.statut === 'terminee' }"
-                :aria-label="task.statut === 'terminee'
-                  ? 'Marquer comme non terminée'
-                  : 'Marquer comme terminée'"
-                @click="toggleTask(task)"
-              >
-                <ion-icon
-                  v-if="task.statut === 'terminee'"
-                  :icon="checkmarkOutline"
-                />
+            <article v-for="task in tasksToday" :key="task.id" class="task-row"
+              :class="{ done: task.statut === 'terminee' }">
+              <button class="task-check" :class="{ checked: task.statut === 'terminee' }" :aria-label="task.statut === 'terminee'
+                ? 'Marquer comme non terminée'
+                : 'Marquer comme terminée'" @click="toggleTask(task)">
+                <ion-icon v-if="task.statut === 'terminee'" :icon="checkmarkOutline" />
               </button>
 
               <div class="task-info">
@@ -136,12 +120,9 @@
                 </span>
               </div>
 
-              <span
-                class="task-tag"
-                :class="task.statut === 'terminee'
-                  ? 'tag-green'
-                  : 'tag-violet'"
-              >
+              <span class="task-tag" :class="task.statut === 'terminee'
+                ? 'tag-green'
+                : 'tag-violet'">
                 {{ task.statut === 'terminee' ? 'Terminée' : libellePriorite(task.priorite) }}
               </span>
             </article>
@@ -172,6 +153,8 @@ import {
   IonContent,
   IonIcon,
   IonPage,
+  IonRefresher,
+  IonRefresherContent
 } from '@ionic/vue';
 
 import {
@@ -193,12 +176,29 @@ import {
   recupererTaches,
 } from '@/services/tache';
 
+import type { Utilisateur } from '@/types/ifocus';
+import { recupererProfilUtilisateur } from '@/services/utilisateur';
+import { IonHeader, IonToolbar, IonTitle } from '@ionic/vue';
+
 import '@/theme/dashboard.css';
 const router = useRouter();
 
 const tasks = ref<Tache[]>([]);
 const chargement = ref(false);
 const erreur = ref('');
+const utilisateur = ref<Utilisateur | null>(null);
+
+async function chargerProfil(): Promise<void> {
+  try {
+    utilisateur.value = await recupererProfilUtilisateur();
+  } catch (e) {
+    console.error('Erreur lors du chargement du profil :', e);
+  }
+}
+
+const nomUtilisateur = computed(() =>
+  utilisateur.value?.nom?.trim() ?? ''
+);
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
@@ -252,6 +252,14 @@ async function chargerTaches(): Promise<void> {
   }
 }
 
+async function actualiser(event: CustomEvent): Promise<void> {
+  try {
+    await chargerTaches();
+  } finally {
+    (event.target as HTMLIonRefresherElement).complete();
+  }
+}
+
 async function toggleTask(task: Tache): Promise<void> {
   const ancienStatut = task.statut;
 
@@ -281,6 +289,7 @@ function goToTasks(): void {
 
 // Ionic rappelle ce hook chaque fois que l'utilisateur revient sur l'onglet.
 onIonViewWillEnter(() => {
+  void chargerProfil();
   void chargerTaches();
 });
 </script>

@@ -81,7 +81,7 @@ import {
     IonContent,
     IonItem,
     IonInput,
-    IonButton
+    IonButton,
 } from '@ionic/vue';
 
 import logo from '@/assets/images/focus-logo.webp';
