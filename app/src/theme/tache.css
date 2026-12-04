@@ -1,4 +1,3 @@
-
 /* ========================================
    IFOCUS - GESTION DES TÂCHES
    THÈME NOIR ET BLEU
@@ -7,22 +6,18 @@
 /* ARRIÈRE-PLAN */
 
 .taches-page {
-    --background: linear-gradient(
-        160deg,
-        #050505 0%,
-        #0a1428 55%,
-        #102747 100%
-    );
+    --background: linear-gradient(160deg,
+            #050505 0%,
+            #0a1428 55%,
+            #102747 100%);
     --color: #f5f7ff;
 }
 
 .simple-content {
-    --background: linear-gradient(
-        160deg,
-        #050505 0%,
-        #0a1428 55%,
-        #102747 100%
-    );
+    --background: linear-gradient(160deg,
+            #050505 0%,
+            #0a1428 55%,
+            #102747 100%);
 }
 
 /* CONTENU PRINCIPAL */
@@ -33,6 +28,7 @@
     padding: 28px 22px 40px;
     color: #f5f7ff;
 }
+
 /* EN-TÊTE */
 
 .taches-header {
@@ -221,7 +217,7 @@
     text-decoration: line-through;
 }
 
-.tache-corps > p {
+.tache-corps>p {
     margin: 7px 0;
     color: #aab9d3;
     font-size: 12px;
@@ -423,11 +419,9 @@ ion-modal.modal-tache {
 /* BOUTON DU FORMULAIRE */
 
 .modal-tache .bouton-ajouter {
-    --background: linear-gradient(
-        110deg,
-        #6658e8,
-        #9270f5
-    );
+    --background: linear-gradient(110deg,
+            #6658e8,
+            #9270f5);
     --color: #ffffff;
     --border-radius: 12px;
     --box-shadow: 0 8px 18px rgba(102, 88, 232, .25);
@@ -469,4 +463,13 @@ ion-modal.modal-tache {
     ion-modal.modal-tache {
         --height: 88%;
     }
+
 }
+
+    /* CROIX DE FERMETURE */
+
+    .modal-tache .bouton-fermer {
+        --color: #ffffff;
+        --color-hover: #b69aff;
+        font-size: 22px;
+    }

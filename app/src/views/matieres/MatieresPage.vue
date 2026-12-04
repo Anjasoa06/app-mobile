@@ -5,6 +5,7 @@
                 <ion-title>Mes matières</ion-title>
             </ion-toolbar>
         </ion-header>
+
         <ion-modal class="modal-matiere" :is-open="formulaireOuvert" @didDismiss="formulaireOuvert = false">
             <ion-header>
                 <ion-toolbar>
@@ -12,8 +13,8 @@
                         {{ matiereEnModification ? 'Modifier la matière' : 'Nouvelle matière' }}
                     </ion-title>
                     <ion-buttons slot="end">
-                        <ion-button @click="formulaireOuvert = false">
-                            Fermer
+                        <ion-button class="bouton-fermer" @click="formulaireOuvert = false">
+                            <ion-icon :icon="closeOutline" />
                         </ion-button>
                     </ion-buttons>
                 </ion-toolbar>
@@ -24,6 +25,7 @@
                     <ion-refresher-content pulling-text="Tirer pour actualiser" refreshing-spinner="crescent"
                         refreshing-text="Actualisation..." />
                 </ion-refresher>
+
                 <ion-item>
                     <ion-input v-model="nom" label="Nom de la matière" label-placement="floating"
                         placeholder="Ex : Programmation Java" />
@@ -36,7 +38,6 @@
 
                 <div class="choix-couleur">
                     <ion-label>Couleur de la matière</ion-label>
-
                     <input v-model="couleur" type="color" class="selecteur-couleur" />
                 </div>
 
@@ -56,13 +57,13 @@
                 <h1>Mes matières</h1>
                 <p>Organise tes matières et suis tes études.</p>
             </div>
+
             <ion-button expand="block" class="bouton-ajouter" @click="ouvrirFormulaire">
                 <ion-icon :icon="addOutline" slot="start" />
                 Ajouter une matière
             </ion-button>
 
             <div class="matieres-liste">
-
                 <p v-if="chargement">Chargement des matières...</p>
 
                 <p v-else-if="erreur" class="message-erreur">
@@ -84,21 +85,20 @@
 
                     <ion-card-content>
                         {{ matiere.description || 'Aucune description.' }}
+
                         <div class="actions-matiere">
                             <ion-button fill="clear" @click="ouvrirModification(matiere)">
                                 <ion-icon :icon="createOutline" slot="start" />
                                 Modifier
                             </ion-button>
-                            <ion-button fill="clear" color="danger" @click="confirmerSuppression(matiere)">
-                                <ion-icon :icon="trashOutline" slot="start" />
-                                Supprimer
+
+                            <ion-button @click="confirmerSuppression(matiere)">
+                                <ion-icon :icon="trashOutline" />
                             </ion-button>
                         </div>
                     </ion-card-content>
                 </ion-card>
-
             </div>
-
         </ion-content>
     </ion-page>
 </template>
@@ -111,28 +111,52 @@ import {
     IonHeader,
     IonToolbar,
     IonTitle,
-    IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-    IonButton, IonIcon, IonModal, IonButtons, IonItem, IonInput, IonTextarea, IonLabel,
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardSubtitle,
+    IonCardContent,
+    IonButton,
+    IonIcon,
+    IonModal,
+    IonButtons,
+    IonItem,
+    IonInput,
+    IonTextarea,
+    IonLabel,
     IonRefresher,
-    IonRefresherContent
+    IonRefresherContent,
+    alertController
 } from '@ionic/vue';
 
-import { addOutline, createOutline, trashOutline } from 'ionicons/icons';
+import {
+    addOutline,
+    createOutline,
+    trashOutline,
+    closeOutline
+} from 'ionicons/icons';
 
 import type { Matiere } from '@/types/ifocus';
 import { recupererMatieres } from '@/services/matiere';
-import { creerMatiere, modifierMatiere, supprimerMatiere } from '@/services/matiere';
+import {
+    creerMatiere,
+    modifierMatiere,
+    supprimerMatiere
+} from '@/services/matiere';
+
 import '@/theme/matiere.css';
 
 const matieres = ref<Matiere[]>([]);
 const chargement = ref<boolean>(false);
 const erreur = ref<string>('');
 const formulaireOuvert = ref<boolean>(false);
+
 const nom = ref<string>('');
 const description = ref<string>('');
 const couleur = ref<string>('#9270F5');
-const matiereEnModification = ref<Matiere | null>(null);
 
+const matiereEnModification = ref<Matiere | null>(null);
 
 async function chargerMatieres(): Promise<void> {
     chargement.value = true;
@@ -196,7 +220,6 @@ async function ajouterMatiere(): Promise<void> {
         formulaireOuvert.value = false;
 
         await chargerMatieres();
-
     } catch (e) {
         console.error('Erreur lors de l\'enregistrement :', e);
         erreur.value = 'Impossible d\'enregistrer la matière.';
@@ -205,7 +228,6 @@ async function ajouterMatiere(): Promise<void> {
 
 function ouvrirModification(matiere: Matiere): void {
     matiereEnModification.value = matiere;
-
     nom.value = matiere.nom;
     description.value = matiere.description;
     couleur.value = matiere.couleur;
@@ -214,21 +236,30 @@ function ouvrirModification(matiere: Matiere): void {
 }
 
 async function confirmerSuppression(matiere: Matiere): Promise<void> {
-    const confirmation = window.confirm(
-        `Voulez-vous vraiment supprimer "${matiere.nom}" ?`
-    );
+    const alerte = await alertController.create({
+        header: 'Supprimer cette matière ?',
+        message: `Voulez-vous vraiment supprimer "${matiere.nom}" ?`,
+        buttons: [
+            {
+                text: 'Annuler',
+                role: 'cancel'
+            },
+            {
+                text: 'Supprimer',
+                role: 'destructive',
+                handler: async () => {
+                    try {
+                        await supprimerMatiere(matiere.id);
+                        await chargerMatieres();
+                    } catch (erreur) {
+                        console.error('Erreur lors de la suppression :', erreur);
+                    }
+                }
+            }
+        ]
+    });
 
-    if (!confirmation) {
-        return;
-    }
-
-    try {
-        await supprimerMatiere(matiere.id);
-        await chargerMatieres();
-    } catch (e) {
-        console.error('Erreur lors de la suppression :', e);
-        erreur.value = 'Impossible de supprimer cette matière.';
-    }
+    await alerte.present();
 }
 
 onMounted(() => {

@@ -153,6 +153,14 @@ ion-modal.modal-matiere {
     font-weight: 800;
 }
 
+/* CROIX DE FERMETURE */
+
+.modal-matiere .bouton-fermer {
+    --color: #ffffff;
+    --color-hover: #b69aff;
+    font-size: 22px;
+}
+
 .modal-matiere ion-content {
     --background: #0a1428;
     --color: #ffffff;

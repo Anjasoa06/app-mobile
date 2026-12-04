@@ -13,8 +13,8 @@
           </ion-title>
 
           <ion-buttons slot="end">
-            <ion-button @click="fermerFormulaire">
-              Fermer
+            <ion-button class="bouton-fermer" @click="fermerFormulaire">
+              <ion-icon :icon="closeOutline" />
             </ion-button>
           </ion-buttons>
         </ion-toolbar>
@@ -183,7 +183,7 @@
                 <ion-icon :icon="createOutline" />
               </ion-button>
 
-              <ion-button fill="clear" color="danger" @click="confirmerSuppression(tache)">
+              <ion-button @click="confirmerSuppression(tache)">
                 <ion-icon :icon="trashOutline" />
               </ion-button>
             </div>
@@ -202,9 +202,18 @@ import {
   IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem,
   IonModal, IonPage, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToolbar,
   IonRefresher,
-  IonRefresherContent
+  IonRefresherContent,
+  alertController
 } from '@ionic/vue';
-import { addOutline, bookOutline, calendarOutline, checkmarkOutline, createOutline, trashOutline } from 'ionicons/icons';
+import {
+  addOutline,
+  bookOutline,
+  calendarOutline,
+  checkmarkOutline,
+  createOutline,
+  trashOutline,
+  closeOutline
+} from 'ionicons/icons';
 
 import type { Matiere, PrioriteTache, StatutTache, Tache } from '@/types/ifocus';
 import { recupererMatieres } from '@/services/matiere';
@@ -348,18 +357,32 @@ async function basculerTerminee(tache: Tache): Promise<void> {
   }
 }
 
-async function confirmerSuppression(tache: Tache): Promise<void> {
-  if (!window.confirm(`Voulez-vous vraiment supprimer « ${tache.titre} » ?`)) {
-    return;
-  }
 
-  try {
-    await supprimerTache(tache.id);
-    await chargerDonnees();
-  } catch (e) {
-    console.error('Erreur lors de la suppression :', e);
-    erreur.value = 'Impossible de supprimer la tâche.';
-  }
+async function confirmerSuppression(tache: Tache): Promise<void> {
+  const alerte = await alertController.create({
+    header: 'Supprimer cette tâche ?',
+    message: `Voulez-vous vraiment supprimer "${tache.titre}" ?`,
+    buttons: [
+      {
+        text: 'Annuler',
+        role: 'cancel'
+      },
+      {
+        text: 'Supprimer',
+        role: 'destructive',
+        handler: async () => {
+          try {
+            await supprimerTache(tache.id);
+            await chargerDonnees();
+          } catch (erreur) {
+            console.error('Erreur lors de la suppression :', erreur);
+          }
+        }
+      }
+    ]
+  });
+
+  await alerte.present();
 }
 
 function afficherDate(date: string): string {

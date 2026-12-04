@@ -7,6 +7,7 @@
         </ion-title>
       </ion-toolbar>
     </ion-header>
+
     <ion-content :fullscreen="true" class="dashboard-content">
       <ion-refresher slot="fixed" @ionRefresh="actualiser">
         <ion-refresher-content pulling-text="Tirer pour actualiser" refreshing-spinner="crescent"
@@ -78,11 +79,22 @@
           <div class="section-heading">
             <div>
               <p class="card-kicker">GARDE LE RYTHME</p>
-              <h2>Mes tâches du jour</h2>
+              <h2>Mes tâches</h2>
             </div>
 
             <button class="text-button" @click="goToTasks">
               Tout voir
+            </button>
+          </div>
+
+          <!-- FILTRES -->
+          <div class="dashboard-filtres">
+            <button :class="{ actif: filtreTaches === 'aujourdhui' }" @click="filtreTaches = 'aujourdhui'">
+              Aujourd'hui
+            </button>
+
+            <button :class="{ actif: filtreTaches === 'plus-tard' }" @click="filtreTaches = 'plus-tard'">
+              Plus tard
             </button>
           </div>
 
@@ -94,17 +106,20 @@
             {{ erreur }}
           </p>
 
-          <div v-else-if="tasksToday.length === 0" class="dashboard-empty">
+          <div v-else-if="tachesAffichees.length === 0" class="dashboard-empty">
             <ion-icon :icon="calendarOutline" />
-            <strong>Aucune tâche prévue aujourd'hui</strong>
-            <p>
-              Ajoute une tâche avec une date limite fixée à aujourd'hui
-              pour la voir apparaître ici.
-            </p>
+
+            <strong>
+              {{ filtreTaches === 'aujourdhui'
+                ? "Aucune tâche prévue aujourd'hui"
+                : "Aucune tâche prévue pour plus tard" }}
+            </strong>
+
+            <p>Ajoute une tâche pour organiser ton travail.</p>
           </div>
 
           <div v-else class="task-list">
-            <article v-for="task in tasksToday" :key="task.id" class="task-row"
+            <article v-for="task in tachesAffichees" :key="task.id" class="task-row"
               :class="{ done: task.statut === 'terminee' }">
               <button class="task-check" :class="{ checked: task.statut === 'terminee' }" :aria-label="task.statut === 'terminee'
                 ? 'Marquer comme non terminée'
@@ -123,7 +138,9 @@
               <span class="task-tag" :class="task.statut === 'terminee'
                 ? 'tag-green'
                 : 'tag-violet'">
-                {{ task.statut === 'terminee' ? 'Terminée' : libellePriorite(task.priorite) }}
+                {{ task.statut === 'terminee'
+                  ? 'Terminée'
+                  : libellePriorite(task.priorite) }}
               </span>
             </article>
           </div>
@@ -147,14 +164,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { onIonViewWillEnter } from '@ionic/vue';
-
 import {
   IonContent,
+  IonHeader,
   IonIcon,
   IonPage,
   IonRefresher,
-  IonRefresherContent
+  IonRefresherContent,
+  IonTitle,
+  IonToolbar,
+  onIonViewWillEnter,
 } from '@ionic/vue';
 
 import {
@@ -164,29 +183,33 @@ import {
   checkmarkCircleOutline,
   checkmarkOutline,
   listOutline,
-  notificationsOutline,
   sparklesOutline,
   timeOutline,
 } from 'ionicons/icons';
 
-import type { PrioriteTache, StatutTache, Tache } from '@/types/ifocus';
+import type {
+  PrioriteTache,
+  StatutTache,
+  Tache,
+  Utilisateur,
+} from '@/types/ifocus';
 
 import {
   changerStatutTache,
   recupererTaches,
 } from '@/services/tache';
 
-import type { Utilisateur } from '@/types/ifocus';
 import { recupererProfilUtilisateur } from '@/services/utilisateur';
-import { IonHeader, IonToolbar, IonTitle } from '@ionic/vue';
-
 import '@/theme/dashboard.css';
+
 const router = useRouter();
 
 const tasks = ref<Tache[]>([]);
 const chargement = ref(false);
 const erreur = ref('');
 const utilisateur = ref<Utilisateur | null>(null);
+
+const filtreTaches = ref<'aujourdhui' | 'plus-tard'>('aujourdhui');
 
 async function chargerProfil(): Promise<void> {
   try {
@@ -217,13 +240,28 @@ function dateLocale(date: Date): string {
 
 const todayKey = dateLocale(new Date());
 
-// Seules les tâches dont la date limite est aujourd'hui apparaissent ici.
+// Tâches prévues aujourd'hui.
 const tasksToday = computed(() =>
   tasks.value.filter((task) =>
     dateLocale(new Date(task.dateLimite)) === todayKey
   )
 );
 
+// Tâches prévues après aujourd'hui.
+const tasksLater = computed(() =>
+  tasks.value.filter((task) =>
+    dateLocale(new Date(task.dateLimite)) > todayKey
+  )
+);
+
+// Tâches affichées selon le filtre sélectionné.
+const tachesAffichees = computed(() =>
+  filtreTaches.value === 'aujourdhui'
+    ? tasksToday.value
+    : tasksLater.value
+);
+
+// Statistiques de la journée.
 const completedCount = computed(() =>
   tasksToday.value.filter((task) => task.statut === 'terminee').length
 );
@@ -238,6 +276,7 @@ const completion = computed(() =>
     : 0
 );
 
+// Chargement des tâches.
 async function chargerTaches(): Promise<void> {
   chargement.value = true;
   erreur.value = '';
@@ -252,14 +291,19 @@ async function chargerTaches(): Promise<void> {
   }
 }
 
+// Actualisation avec le geste de glissement.
 async function actualiser(event: CustomEvent): Promise<void> {
   try {
-    await chargerTaches();
+    await Promise.all([
+      chargerProfil(),
+      chargerTaches(),
+    ]);
   } finally {
     (event.target as HTMLIonRefresherElement).complete();
   }
 }
 
+// Changement du statut d'une tâche.
 async function toggleTask(task: Tache): Promise<void> {
   const ancienStatut = task.statut;
 
@@ -275,6 +319,7 @@ async function toggleTask(task: Tache): Promise<void> {
   }
 }
 
+// Traduction des priorités.
 function libellePriorite(priorite: PrioriteTache): string {
   return {
     faible: 'Faible',
@@ -283,11 +328,12 @@ function libellePriorite(priorite: PrioriteTache): string {
   }[priorite];
 }
 
+// Navigation vers la gestion des tâches.
 function goToTasks(): void {
   void router.push('/tabs/tasks');
 }
 
-// Ionic rappelle ce hook chaque fois que l'utilisateur revient sur l'onglet.
+// Rechargement à chaque retour sur le dashboard.
 onIonViewWillEnter(() => {
   void chargerProfil();
   void chargerTaches();
